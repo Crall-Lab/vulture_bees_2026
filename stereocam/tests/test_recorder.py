@@ -24,6 +24,7 @@ sys.path[:0] = [str(ROOT / "tests" / "fake_pi"), str(ROOT / "pi")]
 import config          # noqa: E402
 import field_controller as fc  # noqa: E402
 import pairing         # noqa: E402
+import preview         # noqa: E402
 import rig             # noqa: E402
 import storage         # noqa: E402
 from picamera2 import FAKE  # noqa: E402
@@ -224,6 +225,20 @@ class Controller(unittest.TestCase):
         session = json.loads((self.deployments()[0] / "calibration" / "session.json").read_text())
         self.assertEqual(session["settings"]["video"]["fps"], 25)
         self.assertEqual(session["settings"]["video"]["bitrate_mbps"], 10.0)
+
+
+class Preview(unittest.TestCase):
+    def test_window_opens_after_measuring_the_light(self):
+        FAKE.reset()
+        cfg = settings()
+        for gain in (0.0, 4.0):          # measured, and fixed (nothing left behind)
+            cfg["camera"]["gain"], cfg["camera"]["exposure_us"] = gain, 1000 if gain else 0
+            camera = rig.Picamera2(0)
+            exposure, used = rig.meter(camera, (640, 480), None, cfg)
+            camera.configure(rig.make_config(camera, (640, 480), None, rig.fixed_controls(cfg, exposure, used)))
+            preview.open_window(camera, 0)
+            self.addCleanup(camera.stop)
+            self.assertEqual(camera.preview, "window")
 
 
 class Small(unittest.TestCase):

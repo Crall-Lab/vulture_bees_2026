@@ -42,6 +42,7 @@ class Picamera2:
         self.number = number
         self.camera_controls = {"AwbEnable": None, "ColourGains": None}
         self.pre_callback = None
+        self.preview = None             # None, "null" (no window) or "window"
         self._encoder = None
         self._thread = None
         self._running = threading.Event()
@@ -71,7 +72,19 @@ class Picamera2:
         self._encoder = encoder
         encoder.start(output)
 
+    def start_preview(self, preview=None, **kwargs):
+        if self.preview:
+            raise RuntimeError("An event loop is already running")
+        self.preview = "window" if preview else "null"
+
+    def stop_preview(self):
+        if not self.preview:
+            raise RuntimeError("No preview specified.")
+        self.preview = None
+
     def start(self, show_preview=False):
+        if not self.preview:            # otherwise show_preview is silently ignored
+            self.start_preview(show_preview)
         self._running.set()
         self._thread = threading.Thread(target=self._frames, daemon=True)
         self._thread.start()
