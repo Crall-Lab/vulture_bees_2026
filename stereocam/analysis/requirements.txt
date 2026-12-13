@@ -1,0 +1,12 @@
+# For reconstruct.py, on a computer or a Pi 5. Python 3.11 or newer.
+aniposelib==0.8.0
+opencv-contrib-python>=4.8,<5
+numpy
+scipy
+pandas
+numba
+jax
+toml
+tqdm
+matplotlib
+plotly

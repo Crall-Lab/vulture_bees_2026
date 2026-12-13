@@ -1,0 +1,12 @@
+[Unit]
+Description=Route camera sync messages over loopback (works with no network)
+After=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=ip link set lo multicast on
+ExecStart=ip route replace 239.255.255.250/32 dev lo
+
+[Install]
+WantedBy=multi-user.target

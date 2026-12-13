@@ -1,0 +1,24 @@
+[Unit]
+Description=Stereo bee camera: calibration video, then unattended recording
+After=local-fs.target mnt-ForageCam.mount stereocam-sync-route.service
+Wants=stereocam-sync-route.service
+# Never give up restarting.
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+ExecStart=/usr/bin/python3 -u /opt/stereocam/field_controller.py --config /etc/stereocam/config.toml
+Restart=always
+RestartSec=10
+# Restart if the program stops responding.
+WatchdogSec=180
+TimeoutStopSec=30
+# Recording needs to keep up with the cameras.
+Nice=-5
+# /run/stereocam: cleared at each boot. /var/lib/stereocam: kept.
+RuntimeDirectory=stereocam
+RuntimeDirectoryPreserve=yes
+StateDirectory=stereocam
+
+[Install]
+WantedBy=multi-user.target

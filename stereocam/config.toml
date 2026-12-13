@@ -1,0 +1,52 @@
+# Settings for the stereo bee camera.
+# Installed to /etc/stereocam/config.toml on the Pi. To change a setting in the
+# field, put a file called stereocam.toml in the top folder of the USB drive with
+# only the lines you want to change (keep the [section] headers).
+
+[video]
+fps = 50
+width = 0                 # 0 = choose automatically from the camera model
+height = 0
+bitrate_mbps = 10.0       # per camera; 10 is about 9 GB/hour for both cameras
+segment_minutes = 5.0     # length of each video file
+
+[camera]
+# Light is measured at the start of each session, then exposure and gain are locked.
+exposure_us = 0           # bees. 0 = the shortest the light allows (gain goes up first)
+min_exposure_us = 100     # limits used when exposure_us = 0 ...
+max_exposure_us = 1000    # ... longer than 1 ms blurs flying bees, even if the image is dark
+board_exposure_us = 8333  # longest exposure for the board video, which can be held still
+gain = 0.0                # bees. 0 = automatic
+target_brightness = 70.0  # mean image level (0-255) aimed for. Lower = shorter exposure
+max_gain = 16.0
+red_gain = 2.0            # fixed white balance (ignored by mono cameras)
+blue_gain = 1.8
+lens_position = 2.5       # Camera Module 3 only: focus in dioptres = 1 / distance in metres
+server_camera = 0         # which CSI camera is cam0 (sync server)
+client_camera = 1         # which CSI camera is cam1 (sync client)
+
+[sync]
+enabled = true
+ready_frames = 100        # frames the server waits before both cameras start saving
+timeout_s = 20.0          # if sync is not reached by then, record anyway and flag it
+
+[storage]
+use_usb = false                  # false = record to the SD card. SET TO true FOR THE FIELD
+sd_folder = "/srv/stereocam"     # used when use_usb = false
+mount_point = "/mnt/ForageCam"   # lab standard mount point
+device = "/dev/sda1"             # first partition of the USB drive
+folder = "stereo"
+min_free_gb = 2.0
+
+[schedule]
+calibration_delay_s = 60          # time after boot to get the ChArUco board ready
+calibration_duration_s = 30
+pause_after_calibration_s = 30    # time to take the board away
+session_minutes = 15.0            # cameras restart (and re-meter light) this often
+active_start_hour = 5             # record bees from this hour (local time) ...
+active_end_hour = 18              # ... until this hour
+halt_when_inactive = false        # true = power off at night, wake by RTC (see README)
+
+[led]
+status_gpio = 0           # optional extra status LED (BCM pin number), 0 = none
+sync_flash_gpio = 0       # optional LED in view of both cameras, flashed at start and end
